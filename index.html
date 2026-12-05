@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>StreamHub - Watch Series, Movies & Videos Online</title>
+    <meta name="description" content="StreamHub पर अपनी पसंदीदा सीरीज़, मूवीज़ और वीडियो हिंदी में ऑनलाइन देखें।">
+    <meta name="robots" content="index, follow">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0b0c14">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+        body {
+            background-color: #0b0c14; color: #ffffff;
+            padding-bottom: 85px; overflow-x: hidden;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 14px; }
+
+        /* टॉप हेडर */
+        header {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(11, 12, 20, 0.95); backdrop-filter: blur(10px);
+            padding: 12px 14px; border-bottom: 1px solid #1c1f30;
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        }
+        .logo {
+            font-size: 22px; font-weight: 800;
+            background: linear-gradient(90deg, #5c7cfa, #a855f7);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-decoration: none; white-space: nowrap;
+        }
+        .search-box {
+            flex: 1; max-width: 420px; padding: 8px 14px; border-radius: 20px;
+            border: 1px solid #25283d; background: #151725; color: #fff; font-size: 13px; outline: none;
+        }
+        .search-box:focus { border-color: #a855f7; }
+        .install-btn {
+            background: #a855f7; color: #fff; border: none; padding: 7px 14px;
+            border-radius: 18px; font-weight: bold; font-size: 12px; cursor: pointer; display: none; white-space: nowrap;
+        }
+
+        /* सेक्शन हेडिंग */
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin: 22px 0 12px; }
+        .section-title { font-size: 17px; font-weight: 700; color: #ffffff; border-left: 3px solid #a855f7; padding-left: 10px; }
+        .clear-btn { background: #1c1f30; color: #ff6b6b; border: none; padding: 4px 10px; border-radius: 12px; font-size: 11px; cursor: pointer; }
+
+        /* हॉरिजॉन्टल स्क्रॉल रो */
+        .horizontal-row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; scroll-behavior: smooth; scrollbar-width: none; }
+        .horizontal-row::-webkit-scrollbar { display: none; }
+
+        /* पोस्टर कार्ड */
+        .poster-card { flex: 0 0 125px; text-decoration: none; color: inherit; position: relative; transition: transform 0.2s; }
+        @media (min-width: 768px) { .poster-card { flex: 0 0 175px; } }
+        .poster-card:hover { transform: translateY(-4px); }
+
+        .poster-wrapper {
+            position: relative; width: 100%; aspect-ratio: 2 / 3;
+            border-radius: 10px; overflow: hidden; background: #181a28; border: 1px solid #222538;
+        }
+        .poster-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .top-badge {
+            position: absolute; top: 6px; left: 6px; background: rgba(11, 12, 20, 0.85);
+            color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 600;
+        }
+        .bottom-badge {
+            position: absolute; bottom: 6px; left: 6px; background: rgba(168, 85, 247, 0.9);
+            color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: bold;
+        }
+        .rank-number {
+            position: absolute; bottom: -4px; left: 4px; font-size: 38px; font-weight: 900;
+            color: #ffffff; text-shadow: 2px 2px 8px rgba(0,0,0,0.95), -1px -1px 0 #000;
+            line-height: 1; pointer-events: none;
+        }
+        .card-title {
+            font-size: 12px; font-weight: 600; color: #e2e5f5; margin-top: 7px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+
+        /* एड प्लेसमेंट कंटेनर */
+        .ad-slot {
+            margin: 20px auto; padding: 8px; background: #121420;
+            border: 1px dashed #25283d; border-radius: 10px;
+            text-align: center; overflow: hidden; max-width: 100%;
+        }
+        .ad-label { font-size: 9px; color: #5c6280; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; display: block; }
+
+        /* ग्रिड व्यू (सर्च और कैटेगरी के लिए) */
+        .grid-view { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        @media (min-width: 768px) { .grid-view { grid-template-columns: repeat(6, 1fr); gap: 16px; } }
+        .grid-view .poster-card { flex: unset; width: 100%; }
+
+        /* नीचे का नेविगेशन बार */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+            background: rgba(11, 12, 20, 0.97); backdrop-filter: blur(12px);
+            border-top: 1px solid #1e2133; display: flex; justify-content: space-around; padding: 8px 4px;
+        }
+        .nav-item {
+            background: none; border: none; color: #7a809e; display: flex;
+            flex-direction: column; align-items: center; gap: 4px;
+            font-size: 10px; font-weight: 600; cursor: pointer; flex: 1;
+        }
+        .nav-item svg { width: 20px; height: 20px; fill: currentColor; }
+        .nav-item.active { color: #a855f7; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="index.html" class="logo">StreamHub</a>
+        <input type="text" id="searchInput" class="search-box" placeholder="सीरीज़, मूवी या वीडियो खोजें...">
+        <button id="installBtn" class="install-btn">📲 Install</button>
+    </header>
+
+    <div class="container">
+        <div id="home-sections">
+            <!-- 1. Watch History -->
+            <div id="history-section" style="display: none;">
+                <div class="section-header">
+                    <h2 class="section-title">Watch History</h2>
+                    <button id="clearHistoryBtn" class="clear-btn">Clear</button>
+                </div>
+                <div class="horizontal-row" id="history-row"></div>
+            </div>
+
+            <!-- Adsterra Banner 1 -->
+            <div class="ad-slot">
+                <span class="ad-label">Advertisement</span>
+                <!-- यहाँ अपना Adsterra 320x50 या 728x90 Banner कोड पेस्ट करें -->
+            </div>
+
+            <!-- 2. Most-Watched Series -->
+            <div class="section-header">
+                <h2 class="section-title">Most-Watched Series</h2>
+            </div>
+            <div class="horizontal-row" id="trending-row"></div>
+
+            <!-- Adsterra Banner 2 -->
+            <div class="ad-slot">
+                <span class="ad-label">Sponsored</span>
+                <!-- यहाँ अपना दूसरा Adsterra Banner या Native Ad कोड पेस्ट करें -->
+            </div>
+
+            <!-- 3. Latest Releases -->
+            <div class="section-header">
+                <h2 class="section-title">Latest Releases</h2>
+            </div>
+            <div class="horizontal-row" id="latest-row"></div>
+        </div>
+
+        <!-- फ़िल्टर और सर्च परिणाम -->
+        <div id="filtered-section" style="display: none;">
+            <div class="section-header">
+                <h2 class="section-title" id="filter-heading">सभी परिणाम</h2>
+            </div>
+            <div class="grid-view" id="filtered-grid"></div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-filter="Home">
+            <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            <span>HOME</span>
+        </button>
+        <button class="nav-item" id="navSearchBtn">
+            <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+            <span>SEARCH</span>
+        </button>
+        <button class="nav-item" data-filter="Series">
+            <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 12.5v-9l6 4.5-6 4.5z"/></svg>
+            <span>SERIES</span>
+        </button>
+        <button class="nav-item" data-filter="Movies">
+            <svg viewBox="0 0 24 24"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/></svg>
+            <span>MOVIES</span>
+        </button>
+    </nav>
+
+    <script src="videos.js"></script>
+    <script>
+        const homeSections = document.getElementById('home-sections');
+        const filteredSection = document.getElementById('filtered-section');
+        const filteredGrid = document.getElementById('filtered-grid');
+        const filterHeading = document.getElementById('filter-heading');
+        const searchInput = document.getElementById('searchInput');
+
+        function createPosterCard(video, rank = null) {
+            const epBadge = video.episodes ? `EP: ${video.episodes.length}` : video.duration;
+            return `
+                <a href="watch.html?id=${video.id}" class="poster-card">
+                    <div class="poster-wrapper">
+                        <span class="top-badge">${video.category}</span>
+                        <img src="${video.thumbnail}" alt="${video.title}" class="poster-img" loading="lazy">
+                        ${rank ? `<span class="rank-number">${rank}</span>` : `<span class="bottom-badge">${epBadge}</span>`}
+                    </div>
+                    <div class="card-title">${video.title}</div>
+                </a>
+            `;
+        }
+
+  
