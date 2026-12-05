@@ -1,0 +1,17 @@
+```json
+{
+  "name": "StreamHub Video Portal",
+  "short_name": "StreamHub",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#0b0c14",
+  "theme_color": "#a855f7",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
