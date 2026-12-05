@@ -1,0 +1,189 @@
+```html
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>वीडियो देखें - StreamHub</title>
+    <meta id="meta-desc" name="description" content="StreamHub पर एचडी क्वालिटी में सीरीज़ और वीडियो ऑनलाइन देखें।">
+    <meta name="robots" content="index, follow">
+    <meta id="og-title" property="og:title" content="StreamHub Video">
+    <meta id="og-desc" property="og:description" content="ऑनलाइन वीडियो और सीरीज़ देखें।">
+    <meta id="og-image" property="og:image" content="">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0b0c14">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+        body { background-color: #0b0c14; color: #ffffff; padding: 14px; line-height: 1.5; }
+        .container { max-width: 1100px; margin: 0 auto; }
+        
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+        .back-btn {
+            color: #5c7cfa; text-decoration: none; font-weight: 600; font-size: 14px;
+            background: #151725; padding: 8px 14px; border-radius: 20px; border: 1px solid #25283d;
+        }
+        .brand-tag { font-weight: 800; color: #a855f7; font-size: 18px; }
+
+        .video-wrapper {
+            position: relative; padding-bottom: 56.25%; height: 0;
+            overflow: hidden; border-radius: 12px; background: #000;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+        }
+        .video-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+
+        .player-controls { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; }
+        .nav-ep-btn {
+            background: #151725; color: #fff; border: 1px solid #2e324d;
+            padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: bold;
+            cursor: pointer; flex: 1; text-align: center; transition: 0.2s;
+        }
+        .nav-ep-btn:hover:not(:disabled) { background: #a855f7; border-color: #a855f7; }
+        .nav-ep-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .ad-slot {
+            margin: 16px auto; padding: 8px; background: #121420;
+            border: 1px dashed #25283d; border-radius: 10px;
+            text-align: center; overflow: hidden; max-width: 100%;
+        }
+        .ad-label { font-size: 9px; color: #5c6280; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; display: block; }
+
+        .episodes-box {
+            background: #151725; padding: 16px; border-radius: 12px;
+            margin-top: 16px; border: 1px solid #25283d; display: none;
+        }
+        .ep-header { font-size: 15px; font-weight: bold; margin-bottom: 12px; color: #e2e5f5; display: flex; justify-content: space-between; }
+        .ep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 8px; }
+        .ep-btn {
+            background: #202336; color: #cbd0e6; border: 1px solid #30344f;
+            padding: 10px 0; border-radius: 8px; font-weight: bold; font-size: 14px;
+            cursor: pointer; text-align: center; transition: 0.2s;
+        }
+        .ep-btn.active { background: #a855f7; color: #fff; border-color: #a855f7; }
+
+        .video-details {
+            background: #151725; padding: 16px; border-radius: 12px;
+            margin-top: 16px; border: 1px solid #25283d;
+        }
+        .video-details h1 { font-size: 19px; margin-bottom: 6px; line-height: 1.35; }
+        .ep-subtitle { color: #a855f7; font-size: 14px; font-weight: bold; margin-bottom: 10px; }
+        
+        .tags-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        .tag { background: #222538; color: #b8bedd; font-size: 12px; padding: 4px 10px; border-radius: 6px; font-weight: 600; }
+        .tag.highlight { background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
+
+        .desc-box { border-top: 1px solid #25283d; padding-top: 12px; margin-top: 8px; }
+        .desc-text {
+            font-size: 14px; color: #cfd3e6;
+            display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .desc-text.expanded { -webkit-line-clamp: unset; }
+        .read-more-btn { background: none; border: none; color: #5c7cfa; font-size: 13px; font-weight: bold; cursor: pointer; margin-top: 6px; }
+
+        .rec-heading { font-size: 17px; margin: 26px 0 14px; color: #ffffff; border-left: 4px solid #a855f7; padding-left: 10px; }
+        .rec-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        @media (min-width: 768px) { .rec-grid { grid-template-columns: repeat(4, 1fr); gap: 18px; } }
+        .video-card {
+            background: #151725; border-radius: 10px; overflow: hidden;
+            text-decoration: none; color: inherit; border: 1px solid #222538; transition: transform 0.2s;
+        }
+        .video-card:hover { transform: translateY(-4px); border-color: #a855f7; }
+        .thumbnail { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #2a2d43; }
+        .card-info { padding: 10px; }
+        .video-title { font-size: 13px; font-weight: bold; margin-bottom: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .meta { display: flex; justify-content: space-between; font-size: 11px; color: #8c92b0; }
+        .duration { background: #272a3d; padding: 2px 6px; border-radius: 4px; color: #fff; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="top-bar">
+            <a href="index.html" class="back-btn">← होमपेज</a>
+            <span class="brand-tag">StreamHub</span>
+        </div>
+
+        <div class="video-wrapper">
+            <iframe id="video-frame" src="" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+        </div>
+
+        <div class="player-controls" id="epControls" style="display: none;">
+            <button class="nav-ep-btn" id="prevEpBtn">⏮ पिछला एपिसोड</button>
+            <button class="nav-ep-btn" id="nextEpBtn">अगला एपिसोड ⏭</button>
+        </div>
+
+        <div class="ad-slot">
+            <span class="ad-label">Advertisement</span>
+            <!-- यहाँ अपना Adsterra Banner <script> कोड पेस्ट करें -->
+        </div>
+
+        <div class="episodes-box" id="episodesBox">
+            <div class="ep-header">
+                <span>एपिसोड चुनें (Episodes)</span>
+                <span id="epCount" style="color: #8c92b0; font-size: 13px;"></span>
+            </div>
+            <div class="ep-grid" id="epGrid"></div>
+        </div>
+
+        <div class="video-details">
+            <h1 id="v-title">लोड हो रहा है...</h1>
+            <div class="ep-subtitle" id="v-ep-title" style="display: none;"></div>
+            
+            <div class="tags-row">
+                <span class="tag highlight" id="v-category">Category</span>
+                <span class="tag" id="v-lang">Hindi</span>
+                <span class="tag" id="v-year">2026</span>
+                <span class="tag" id="v-views">0 व्यूज</span>
+            </div>
+
+            <div class="desc-box">
+                <p class="desc-text" id="v-desc"></p>
+                <button class="read-more-btn" id="toggleDescBtn">और पढ़ें ▼</button>
+            </div>
+        </div>
+
+        <h2 class="rec-heading">सुझाए गए वीडियो (Recommended)</h2>
+        <div class="rec-grid" id="recommended-container"></div>
+    </div>
+
+    <script src="videos.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const videoId = params.get('id') || "1";
+        let currentEpNum = parseInt(params.get('ep')) || 1;
+        const currentVideo = videoList.find(v => v.id === videoId);
+
+        function updateSEO(title, desc, thumb) {
+            document.title = title + " - StreamHub";
+            document.getElementById('meta-desc').setAttribute("content", desc);
+            document.getElementById('og-title').setAttribute("content", title);
+            document.getElementById('og-desc').setAttribute("content", desc);
+            if (thumb) document.getElementById('og-image').setAttribute("content", thumb);
+        }
+
+        function loadEpisode(epNumber) {
+            if (!currentVideo || !currentVideo.episodes) return;
+            const epObj = currentVideo.episodes.find(e => e.ep === epNumber) || currentVideo.episodes[0];
+            currentEpNum = epObj.ep;
+
+            document.getElementById('video-frame').src = epObj.embedUrl;
+            const epSubtitle = document.getElementById('v-ep-title');
+            epSubtitle.style.display = "block";
+            epSubtitle.innerText = epObj.title;
+
+            const newUrl = `${window.location.pathname}?id=${currentVideo.id}&ep=${currentEpNum}`;
+            window.history.replaceState({}, '', newUrl);
+
+            updateSEO(`${currentVideo.title} - ${epObj.title}`, currentVideo.description, currentVideo.thumbnail);
+
+            document.querySelectorAll('.ep-btn').forEach(btn => {
+                btn.classList.toggle('active', parseInt(btn.dataset.ep) === currentEpNum);
+            });
+
+            const idx = currentVideo.episodes.findIndex(e => e.ep === currentEpNum);
+            document.getElementById('prevEpBtn').disabled = (idx <= 0);
+            document.getElementById('nextEpBtn').disabled = (idx >= currentVideo.episodes.length - 1);
+        }
+
+        if (currentVideo) {
+            document.getElementById('v-title').innerText = currentVideo.title;
+            document.getElementById('v-category').innerText = currentVideo.category || "Video";
